@@ -118,7 +118,7 @@ if [[ -n "$NAS_ROOT" ]]; then
 
   # Streamlink Recording
   function record() {
-    streamlink "twitch.tv/$1" "${2:-best}" --record "$NAS_ROOT/twitch-recordings/${1}_$(date +%Y%m%d_%H%M%S).mkv"
+    streamlink "twitch.tv/$1" "${2:-best}" --record "$NAS_ROOT/twitch-recordings/${1}_$(date +%Y%m%d_%H%M%S).ts"
   }
 
   # YouTube Downloads
