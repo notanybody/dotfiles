@@ -116,20 +116,25 @@ fi
 # --- NAS Functions (only where the NAS is mounted) ---
 if [[ -n "$NAS_ROOT" ]]; then
 
-  # Streamlink Recording (records to file + pops up an independent player)
+  # Streamlink Recording (records to file + pops up a player; -n = no player)
   function record() {
+    local no_player
+    zparseopts -D -E n=no_player
     local ch="$1" q="${2:-best}"
     local out="$NAS_ROOT/twitch-recordings/${ch}_$(date +%Y%m%d_%H%M%S).mkv"
-    # Watch window: its own Twitch connection, so stalling or closing it
-    # (e.g. a KVM switch) can't back-pressure the recording.
-    streamlink "twitch.tv/$ch" "$q" &>/dev/null &
-    local player=$!
+    local player=""
+    # Watch window (skip with -n): its own Twitch connection, so stalling
+    # or closing it (e.g. a KVM switch) can't back-pressure the recording.
+    if [[ -z "$no_player" ]]; then
+      streamlink "twitch.tv/$ch" "$q" &>/dev/null &
+      player=$!
+    fi
     # Record in the foreground, no player of its own, sleep-inhibited.
     {
       systemd-inhibit --what=sleep:idle --why="recording twitch stream" \
         streamlink "twitch.tv/$ch" "$q" -o "$out"
     } always {
-      kill "$player" 2>/dev/null
+      [[ -n "$player" ]] && kill "$player" 2>/dev/null
     }
   }
 
