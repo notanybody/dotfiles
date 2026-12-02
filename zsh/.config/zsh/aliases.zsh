@@ -116,10 +116,21 @@ fi
 # --- NAS Functions (only where the NAS is mounted) ---
 if [[ -n "$NAS_ROOT" ]]; then
 
-  # Streamlink Recording
+  # Streamlink Recording (records to file + pops up an independent player)
   function record() {
-    systemd-inhibit --what=sleep:idle --why="recording twitch stream" \
-      streamlink "twitch.tv/$1" "${2:-best}" -o "$NAS_ROOT/twitch-recordings/${1}_$(date +%Y%m%d_%H%M%S).mkv"
+    local ch="$1" q="${2:-best}"
+    local out="$NAS_ROOT/twitch-recordings/${ch}_$(date +%Y%m%d_%H%M%S).mkv"
+    # Watch window: its own Twitch connection, so stalling or closing it
+    # (e.g. a KVM switch) can't back-pressure the recording.
+    streamlink "twitch.tv/$ch" "$q" &>/dev/null &
+    local player=$!
+    # Record in the foreground, no player of its own, sleep-inhibited.
+    {
+      systemd-inhibit --what=sleep:idle --why="recording twitch stream" \
+        streamlink "twitch.tv/$ch" "$q" -o "$out"
+    } always {
+      kill "$player" 2>/dev/null
+    }
   }
 
   # YouTube Downloads
