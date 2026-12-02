@@ -119,7 +119,7 @@ if [[ -n "$NAS_ROOT" ]]; then
   # Streamlink Recording
   function record() {
     systemd-inhibit --what=sleep:idle --why="recording twitch stream" \
-      streamlink "twitch.tv/$1" "${2:-best}" --record "$NAS_ROOT/twitch-recordings/${1}_$(date +%Y%m%d_%H%M%S).ts"
+      streamlink "twitch.tv/$1" "${2:-best}" --record "$NAS_ROOT/twitch-recordings/${1}_$(date +%Y%m%d_%H%M%S).mkv"
   }
 
   # YouTube Downloads
