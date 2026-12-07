@@ -113,21 +113,28 @@ elif [[ "$OSTYPE" == "linux-gnu"* ]]; then
   }
 fi
 
-# fastfetch: the logo+info layout assumes a reasonably wide terminal (~100+
-# cols). Narrower ones (a phone SSH client in portrait, a narrow tmux pane)
-# wrap mid-line and look broken -- drop the logo and just show the info
-# block instead, which fits fine at any width. Only kicks in when fastfetch
-# is actually a real command and we're in a real terminal (-t 1); falls back
-# to the normal full-logo call if `tput cols` can't report a width at all
-# (e.g. no $TERM) rather than erroring out on a bad arithmetic comparison.
+# fastfetch: the side-by-side logo+info layout assumes a reasonably wide
+# terminal (~100+ cols). Narrower ones (a phone SSH client in portrait, a
+# narrow tmux pane) wrap mid-line and look broken. Falls back in two steps:
+# - 50-99 cols: stack the logo on top of the info instead of beside it
+#   (the Kali ASCII logo's widest line is ~48 chars, so this still fits).
+# - under 50 cols: drop the logo entirely, info-only fits at any width.
+# Only kicks in in a real terminal (-t 1); if `tput cols` can't report a
+# width at all (e.g. no $TERM), falls through to the normal full call
+# rather than erroring out on a bad arithmetic comparison.
 if (( $+commands[fastfetch] )); then
   function fastfetch {
     local cols
     if [[ -t 1 ]]; then
       cols=$(tput cols 2>/dev/null)
-      if [[ -n "$cols" ]] && (( cols < 100 )); then
-        command fastfetch --logo none "$@"
-        return
+      if [[ -n "$cols" ]]; then
+        if (( cols < 50 )); then
+          command fastfetch --logo none "$@"
+          return
+        elif (( cols < 100 )); then
+          command fastfetch --logo-position top "$@"
+          return
+        fi
       fi
     fi
     command fastfetch "$@"
