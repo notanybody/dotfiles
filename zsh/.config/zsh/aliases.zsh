@@ -113,6 +113,27 @@ elif [[ "$OSTYPE" == "linux-gnu"* ]]; then
   }
 fi
 
+# fastfetch: the logo+info layout assumes a reasonably wide terminal (~100+
+# cols). Narrower ones (a phone SSH client in portrait, a narrow tmux pane)
+# wrap mid-line and look broken -- drop the logo and just show the info
+# block instead, which fits fine at any width. Only kicks in when fastfetch
+# is actually a real command and we're in a real terminal (-t 1); falls back
+# to the normal full-logo call if `tput cols` can't report a width at all
+# (e.g. no $TERM) rather than erroring out on a bad arithmetic comparison.
+if (( $+commands[fastfetch] )); then
+  function fastfetch {
+    local cols
+    if [[ -t 1 ]]; then
+      cols=$(tput cols 2>/dev/null)
+      if [[ -n "$cols" ]] && (( cols < 100 )); then
+        command fastfetch --logo none "$@"
+        return
+      fi
+    fi
+    command fastfetch "$@"
+  }
+fi
+
 # --- NAS Functions (only where the NAS is mounted) ---
 if [[ -n "$NAS_ROOT" ]]; then
 
