@@ -1,9 +1,12 @@
 # Kali/Debian-specific zsh bits for the headless Pi.
 #
-# Debian ships these tools under different binary names, to avoid clashing
-# with unrelated packages already using the short name.
-alias bat="batcat"
-alias fd="fdfind"
+# Debian ships bat/fd under different binary names (batcat/fdfind), to avoid
+# clashing with unrelated packages already using the short name. Handled via
+# real symlinks in ~/.local/bin (bat -> batcat, fd -> fdfind), NOT aliases:
+# aliases inside a function body resolve at parse time, and the shared cat()
+# function in aliases.zsh calls bare `bat` while being sourced BEFORE this
+# file, so an `alias bat=batcat` here would never actually take effect.
+# (Found the hard way: `cat <file>.md` errored "command not found: bat".)
 
 # No pacman/yay aliases exist yet in the shared aliases.zsh to mirror as apt
 # equivalents -- nothing to add here for that (checked 2026-12-07).
