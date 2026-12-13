@@ -94,6 +94,10 @@ elif [[ -n "$WSL_DISTRO_NAME" ]]; then
 elif [[ -d /volume1 ]]; then
   alias cat='bat'
 
+# parents-box (headless admin server, no NAS mount / scripts dir here)
+elif [[ "$(hostname)" == "parents-box" ]]; then
+  alias cat='bat'
+
 # Linux (Omarchy)
 elif [[ "$OSTYPE" == "linux-gnu"* ]]; then
   NAS_ROOT="/mnt/nas/senchou"
