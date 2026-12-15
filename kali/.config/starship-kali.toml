@@ -42,4 +42,4 @@ format = """
   show_always = false
 
   [hostname]
- 
+  style = "bold blue" 
