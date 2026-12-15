@@ -17,7 +17,7 @@ format = """
   truncate_to_repo = false
 
   [git_branch]
-  symbol = " <U+E0A0> "
+  symbol = "  "
   style = "purple"
   truncation_length = 20
 
