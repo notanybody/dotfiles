@@ -46,3 +46,6 @@ eval "$(fzf --zsh)"
 
 # Fastfetch
 fastfetch
+
+# Created by `pipx` on 2026-12-07 18:28:01
+export PATH="$PATH:/home/kali/.local/bin"
