@@ -1,0 +1,35 @@
+scan_timeout = 1000
+format = """
+┌──$username$hostname$directory$git_branch$git_status
+└─$time$character
+"""
+  [character]
+  success_symbol = "[󰣭 ](green)"
+  error_symbol = "[󰣭 ](red)"
+
+  [hostname]
+  style = "bold #3EB489"
+  ssh_only = false
+
+  [directory]
+  style = "cyan"
+  truncation_length = 3
+  truncate_to_repo = false
+
+  [git_branch]
+  symbol = " <U+E0A0> "
+  style = "purple"
+  truncation_length = 20
+
+  [git_status]
+  style = "yellow"
+  ahead = "⇡${count}"
+  behind = "⇣${count}"
+  modified = "!"
+  untracked = "?"
+  staged = "+"
+
+  [time]
+  disabled = false
+  style = "comment"
+  format = "$time "
